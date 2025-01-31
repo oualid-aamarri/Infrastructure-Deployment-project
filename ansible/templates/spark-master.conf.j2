@@ -1,0 +1,15 @@
+spark.master.host={{ ansible_host }}
+spark.master.port=7077
+spark.master.webui.port=8080
+spark.driver.host={{ ansible_host }}
+spark.network.timeout=600s
+spark.driver.memory=1g
+spark.rpc.message.maxSize=256
+spark.driver.bindAddress={{ ansible_host }}
+spark.driver.port=7001
+spark.broadcast.port=45678
+spark.blockManager.port=45679
+spark.executor.extraJavaOptions=-Djava.net.preferIPv4Stack=true
+spark.master.ui.port=8080
+spark.master.ui.address={{ ansible_host }}
+spark.local.dir=/tmp/spark-temp

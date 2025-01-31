@@ -1,0 +1,20 @@
+spark.worker.memory=1g
+spark.worker.cores=1
+spark.worker.webui.port=8081
+spark.worker.host={{ ansible_host }}
+spark.network.timeout=600s
+spark.worker.cleanup.enabled=true
+spark.driver.host={{ ansible_host }}
+spark.rpc.message.maxSize=256
+spark.executor.extraJavaOptions=-Djava.net.preferIPv4Stack=true
+spark.worker.ui.port=8081
+spark.worker.ui.address={{ ansible_host }}
+spark.local.dir=/tmp/spark-temp
+
+{% if 'spark-node-remote' in inventory_hostname %}
+spark.master=spark://{{ hostvars[groups['spark_master'][0]]['ansible_host'] }}:7077
+spark.worker.masterAddress={{ hostvars[groups['spark_master'][0]]['ansible_host'] }}
+spark.driver.extraJavaOptions=-Dspark.driver.bindAddress={{ ansible_host }} -Dspark.master.host={{ hostvars[groups['spark_master'][0]]['ansible_host'] }}
+{% else %}
+spark.master=spark://{{ hostvars[groups['spark_master'][0]]['ansible_host'] }}:7077
+{% endif %}

@@ -1,0 +1,37 @@
+all:
+  children:
+    spark_master:
+      hosts:
+        spark-node-local-0:
+          ansible_host: 192.168.122.24
+          spark_host: 192.168.122.24
+          ansible_connection: ssh
+          ansible_ssh_user: ubuntu
+    spark_workers:
+      hosts:
+        spark-node-local-1:
+          ansible_host: 192.168.122.140
+          spark_host: 192.168.122.140
+          ansible_connection: ssh
+          ansible_ssh_user: ubuntu
+        spark-node-remote-0:
+          ansible_host: 192.168.123.122
+          spark_host: 192.168.123.122
+          ansible_connection: ssh
+          ansible_ssh_user: ubuntu
+        spark-node-remote-1:
+          ansible_host: 192.168.123.104
+          spark_host: 192.168.123.104
+          ansible_connection: ssh
+          ansible_ssh_user: ubuntu
+  vars:
+    ansible_user: ubuntu
+    ansible_ssh_private_key_file: ~/.ssh/id_rsa
+    ansible_ssh_common_args: '-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
+    ansible_become: yes
+    ansible_become_method: sudo
+    spark_version: "3.5.4"
+    spark_hadoop_version: "3"
+    java_package: openjdk-11-jdk
+    spark_master_host: "{{ hostvars[groups['spark_master'][0]]['spark_host'] }}"
+    spark_master_port: 7077

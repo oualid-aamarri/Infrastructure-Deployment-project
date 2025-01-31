@@ -1,0 +1,9 @@
+Spark is a fast and general engine for large-scale data processing.
+Spark runs on Hadoop, Apache Mesos, Kubernetes, standalone, or in the cloud.
+Spark can also be run locally on a single machine.
+The cat chased the dog. The dog barked at the cat.
+Hello world! HELLO World? hello WoRLD!
+Spark is super fast, and Spark is awesome.
+Spark, Spark, Spark! Counting words should be easy with WordCount.
+Data is everywhere. Data data data. 
+End of sample file. Spark is done now.
