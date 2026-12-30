@@ -1,0 +1,31 @@
+# Terraform local/generated artifacts; retain .terraform.lock.hcl.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Local inventory and collected Spark results
+/ansible/inventory.yml
+/ansible/result/
+*.retry
+
+# Credentials and machine-specific files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+.DS_Store

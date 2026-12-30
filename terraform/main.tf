@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     libvirt = {
-      source = "dmacvicar/libvirt"
+      source  = "dmacvicar/libvirt"
       version = "0.8.1"
     }
   }
@@ -15,27 +15,27 @@ provider "libvirt" {
 # Configure the libvirt provider for host 2 (remote)
 provider "libvirt" {
   alias = "remote"
-  uri   = "qemu+ssh://${var.host2_user}@${var.host2_ip}/system?keyfile=~/.ssh/id_rsa"
+  uri   = "qemu+ssh://${var.host2_user}@${var.host2_ip}/system?keyfile=${pathexpand(var.host2_ssh_private_key_path)}"
 }
 
 # Cloud-init disk for local VMs
 resource "libvirt_cloudinit_disk" "cloudinit" {
-  count     = var.vm_count
-  name      = "cloudinit-${count.index}.iso"
-  pool      = "default"
+  count = var.vm_count
+  name  = "cloudinit-${count.index}.iso"
+  pool  = "default"
   user_data = templatefile("${path.module}/cloud_init.cfg", {
-    ssh_key = file("~/.ssh/id_rsa.pub")
+    ssh_key = trimspace(file(pathexpand(var.vm_ssh_public_key_path)))
   })
 }
 
 # Cloud-init disk for remote VMs
 resource "libvirt_cloudinit_disk" "cloudinit_remote" {
-  provider  = libvirt.remote
-  count     = var.vm_count
-  name      = "cloudinit-${count.index}.iso"
-  pool      = "default"
+  provider = libvirt.remote
+  count    = var.vm_count
+  name     = "cloudinit-${count.index}.iso"
+  pool     = "default"
   user_data = templatefile("${path.module}/cloud_init.cfg", {
-    ssh_key = file("~/.ssh/id_rsa.pub")
+    ssh_key = trimspace(file(pathexpand(var.vm_ssh_public_key_path)))
   })
 }
 
@@ -43,7 +43,7 @@ resource "libvirt_cloudinit_disk" "cloudinit_remote" {
 resource "libvirt_volume" "ubuntu_base_local" {
   name   = "ubuntu-base-local"
   pool   = "default"
-  source = "https://cloud-images.ubuntu.com/focal/current/focal-server-cloudimg-amd64.img"
+  source = var.ubuntu_image_url
   format = "qcow2"
 }
 
@@ -53,14 +53,14 @@ resource "libvirt_volume" "ubuntu_volume_local" {
   name           = "ubuntu-volume-local-${count.index}"
   base_volume_id = libvirt_volume.ubuntu_base_local.id
   pool           = "default"
-  size           = 10*1024*1024*1024  # 5GB
+  size           = 10 * 1024 * 1024 * 1024 # 10 GiB
 }
 # Create volumes for remote VMs
 resource "libvirt_volume" "ubuntu_base_remote" {
   provider = libvirt.remote
   name     = "ubuntu-base-remote"
   pool     = "default"
-  source   = "https://cloud-images.ubuntu.com/focal/current/focal-server-cloudimg-amd64.img"
+  source   = var.ubuntu_image_url
   format   = "qcow2"
 }
 
@@ -70,7 +70,7 @@ resource "libvirt_volume" "ubuntu_volume_remote" {
   name           = "ubuntu-volume-remote-${count.index}"
   base_volume_id = libvirt_volume.ubuntu_base_remote.id
   pool           = "default"
-  size           = 10*1024*1024*1024 # 5GB
+  size           = 10 * 1024 * 1024 * 1024 # 10 GiB
 }
 
 # Create local VMs
@@ -81,7 +81,7 @@ resource "libvirt_domain" "vm_local" {
   vcpu   = 1
 
   network_interface {
-    network_name = "default"
+    network_name   = var.local_network_name
     wait_for_lease = true
   }
 
@@ -104,10 +104,10 @@ resource "libvirt_domain" "vm_remote" {
   count    = var.vm_count
   name     = "spark-node-remote-${count.index}"
   memory   = "2048"
-  vcpu   = 1
+  vcpu     = 1
 
   network_interface {
-    network_name = "default2"
+    network_name   = var.remote_network_name
     wait_for_lease = true
   }
 
